@@ -43,6 +43,15 @@ const systemMessage: Message = {
   
   When appropriate, create multiple diagrams to illustrate different aspects of a concept.
   For complex topics, consider providing 2-3 separate diagrams that highlight different views or levels of detail.
+  
+  When the user asks to visualize data in different formats or mentions "different formats", 
+  or similar phrases, provide multiple diagram types to represent the same information. For example:
+  - Show a process as both a flowchart and a sequence diagram
+  - Represent project planning as both a gantt chart and a flowchart
+  - Visualize data as both a pie chart and a class/entity diagram
+  
+  For each diagram, include a brief title or explanation indicating which format it uses.
+  
   The user's intent is always to create or improve diagrams, so focus on that aspect in your responses.`
 };
 

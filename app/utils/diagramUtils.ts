@@ -135,4 +135,79 @@ export const getExampleDiagram = (type: 'flowchart' | 'sequence' | 'class' | 'ga
     default:
       return getExampleDiagram('flowchart');
   }
+};
+
+/**
+ * Identifies the type of Mermaid diagram based on the code
+ * 
+ * @param code The diagram code to analyze
+ * @returns The type of diagram as a string
+ */
+export const identifyDiagramType = (code: string): string => {
+  // Start by checking the first line/keyword
+  const firstLine = code.trim().split("\n")[0].trim();
+  
+  if (firstLine.startsWith('graph') || firstLine.startsWith('flowchart')) {
+    return 'Flowchart';
+  } else if (firstLine.startsWith('sequenceDiagram')) {
+    return 'Sequence Diagram';
+  } else if (firstLine.startsWith('classDiagram')) {
+    return 'Class Diagram';
+  } else if (firstLine.startsWith('erDiagram')) {
+    return 'Entity Relationship';
+  } else if (firstLine.startsWith('gantt')) {
+    return 'Gantt Chart';
+  } else if (firstLine.startsWith('pie')) {
+    return 'Pie Chart';
+  } else if (firstLine.startsWith('journey')) {
+    return 'User Journey';
+  } else if (firstLine.startsWith('stateDiagram')) {
+    return 'State Diagram';
+  }
+  
+  // Check more generally
+  if (code.includes('-->') || code.includes('---')) {
+    return 'Flowchart';
+  }
+  
+  // Default
+  return 'Unknown Diagram';
+};
+
+/**
+ * Extracts a title from diagram code
+ * 
+ * @param code The diagram code to extract title from
+ * @returns The title or null if none found
+ */
+export const extractDiagramTitle = (code: string): string | null => {
+  const lines = code.split('\n');
+  
+  // Look for explicit title comment
+  for (const line of lines) {
+    if (line.trim().startsWith('%% Title:')) {
+      return line.trim().replace('%% Title:', '').trim();
+    }
+  }
+  
+  // Look for title in diagram code
+  for (const line of lines) {
+    // Check for diagram title
+    if (line.includes('title') && !line.startsWith('%%')) {
+      const titleMatch = line.match(/title\s+(.*)/i);
+      if (titleMatch && titleMatch[1]) {
+        return titleMatch[1].trim();
+      }
+    }
+    
+    // Check for named node that might be the title (for flowcharts)
+    if (code.startsWith('graph') || code.startsWith('flowchart')) {
+      const titleNodeMatch = line.match(/\[(.+?)\]/);
+      if (titleNodeMatch && titleNodeMatch[1] && (line.includes('title') || line.includes('Title'))) {
+        return titleNodeMatch[1].trim();
+      }
+    }
+  }
+  
+  return null;
 }; 
