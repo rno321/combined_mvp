@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## OpenRouter API Setup
+
+This application uses OpenRouter API with Claude Sonnet 3.7 for AI responses. To configure it:
+
+1. Get an API key from [OpenRouter](https://openrouter.ai)
+2. Create a `.env.local` file in the root directory with:
+   ```
+   OPENROUTER_API_KEY=your_openrouter_api_key_here
+   ```
+3. Restart the development server
+
 ## Getting Started
 
 First, run the development server:

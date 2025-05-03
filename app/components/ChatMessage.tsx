@@ -2,13 +2,17 @@ import React from 'react';
 
 interface ChatMessageProps {
   message: {
-    role: 'user' | 'assistant';
+    role: 'user' | 'assistant' | 'system';
     content: string;
   };
 }
 
 const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
   const isUser = message.role === 'user';
+  const isSystem = message.role === 'system';
+  
+  // Don't render system messages
+  if (isSystem) return null;
   
   return (
     <div className={`flex w-full my-4 ${isUser ? 'justify-end' : 'justify-start'}`}>
