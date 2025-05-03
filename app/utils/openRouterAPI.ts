@@ -39,7 +39,7 @@ export const sendChatRequest = async (messages: Message[]): Promise<string> => {
       {
         model: 'anthropic/claude-3-sonnet-20240229',
         messages,
-        temperature: 0.7,
+        temperature: 0,
         max_tokens: 4000,
         top_p: 1,
         frequency_penalty: 0,
