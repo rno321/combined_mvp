@@ -32,6 +32,38 @@ export const extractMermaidCode = (message: string): string | null => {
 };
 
 /**
+ * Extracts all Mermaid diagrams from a message
+ * 
+ * @param message The message to extract diagrams from
+ * @returns Array of valid Mermaid diagram codes
+ */
+export const extractAllMermaidDiagrams = (message: string): string[] => {
+  // Look for Mermaid code blocks in markdown format (with or without the mermaid tag)
+  const mermaidRegex = /```(?:mermaid)?\s*\n([\s\S]*?)```/g;
+  const diagrams = [];
+  let match;
+  
+  while ((match = mermaidRegex.exec(message)) !== null) {
+    const potentialCode = match[1].trim();
+    // Basic validation - check if it starts with common mermaid keywords
+    const mermaidKeywords = [
+      'graph', 'flowchart', 'sequenceDiagram', 'classDiagram', 
+      'stateDiagram', 'erDiagram', 'journey', 'gantt', 'pie'
+    ];
+    
+    if (mermaidKeywords.some(keyword => 
+      potentialCode.startsWith(keyword) || 
+      potentialCode.startsWith(`${keyword} `) ||
+      potentialCode.startsWith(`${keyword}\n`)
+    )) {
+      diagrams.push(potentialCode);
+    }
+  }
+  
+  return diagrams;
+};
+
+/**
  * Checks if a message contains a Mermaid diagram
  * 
  * @param message The message to check

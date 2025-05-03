@@ -3,22 +3,27 @@ import MermaidRenderer from './MermaidRenderer';
 import { getExampleDiagram } from '../utils/diagramUtils';
 
 interface SidebarProps {
-  diagramCode: string;
+  diagrams: string[];
 }
 
 type DiagramType = 'flowchart' | 'sequence' | 'class' | 'gantt';
 
-const Sidebar: React.FC<SidebarProps> = ({ diagramCode }) => {
+const Sidebar: React.FC<SidebarProps> = ({ diagrams }) => {
   const [exampleType, setExampleType] = useState<DiagramType>('flowchart');
   const [useCustomDiagram, setUseCustomDiagram] = useState(true);
 
-  // Switch between user's diagram and examples
-  const currentDiagram = useCustomDiagram ? diagramCode : getExampleDiagram(exampleType);
+  // Get example diagrams when needed
+  const exampleDiagram = getExampleDiagram(exampleType);
+  
+  // Switch between user's diagrams and examples
+  const diagramsToRender = useCustomDiagram ? diagrams : [exampleDiagram];
 
-  // When a new custom diagram comes in, switch to it
+  // When new custom diagrams come in, switch to them
   React.useEffect(() => {
-    setUseCustomDiagram(true);
-  }, [diagramCode]);
+    if (diagrams.length > 0) {
+      setUseCustomDiagram(true);
+    }
+  }, [diagrams]);
 
   return (
     <div className="border-l border-gray-200 dark:border-gray-700 flex flex-col h-full">
@@ -34,7 +39,7 @@ const Sidebar: React.FC<SidebarProps> = ({ diagramCode }) => {
               onChange={() => setUseCustomDiagram(!useCustomDiagram)}
               className="mr-2"
             />
-            <label htmlFor="useCustom" className="text-sm">Use Custom Diagram</label>
+            <label htmlFor="useCustom" className="text-sm">Use Custom Diagram{diagrams.length > 1 ? 's' : ''}</label>
           </div>
           
           {!useCustomDiagram && (
@@ -50,9 +55,29 @@ const Sidebar: React.FC<SidebarProps> = ({ diagramCode }) => {
             </select>
           )}
         </div>
+        
+        {diagrams.length > 1 && useCustomDiagram && (
+          <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            Showing {diagrams.length} diagrams
+          </div>
+        )}
       </div>
+      
       <div className="flex-1 overflow-auto">
-        <MermaidRenderer diagram={currentDiagram} />
+        {diagramsToRender.map((diagram, index) => (
+          <div key={index} className={index > 0 ? 'mt-8 pt-8 border-t border-gray-200 dark:border-gray-700' : ''}>
+            {diagrams.length > 1 && useCustomDiagram && (
+              <div className="px-4 pb-2 text-sm font-medium">Diagram {index + 1}</div>
+            )}
+            <MermaidRenderer diagram={diagram} />
+          </div>
+        ))}
+        
+        {diagramsToRender.length === 0 && (
+          <div className="p-4 text-center text-gray-500 dark:text-gray-400">
+            No diagrams to display
+          </div>
+        )}
       </div>
     </div>
   );

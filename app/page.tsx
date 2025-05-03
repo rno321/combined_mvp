@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ChatMessage from './components/ChatMessage';
 import ChatInput from './components/ChatInput';
 import Sidebar from './components/Sidebar';
-import { extractMermaidCode, getExampleDiagram } from './utils/diagramUtils';
+import { extractMermaidCode, extractAllMermaidDiagrams, getExampleDiagram } from './utils/diagramUtils';
 import { sendChatRequest, Message as ApiMessage } from './utils/openRouterAPI';
 
 // Define message type
@@ -41,6 +41,8 @@ const systemMessage: Message = {
   - Gantt charts (gantt)
   - Pie charts (pie)
   
+  When appropriate, create multiple diagrams to illustrate different aspects of a concept.
+  For complex topics, consider providing 2-3 separate diagrams that highlight different views or levels of detail.
   The user's intent is always to create or improve diagrams, so focus on that aspect in your responses.`
 };
 
@@ -65,11 +67,11 @@ Try asking me to create a diagram about any process or concept you're interested
 const initialMessages: Message[] = [welcomeMessage];
 
 // Example Mermaid diagram from welcome message
-const initialDiagram = extractMermaidCode(welcomeMessage.content) || getExampleDiagram('flowchart');
+const initialDiagrams = extractAllMermaidDiagrams(welcomeMessage.content);
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
-  const [diagramCode, setDiagramCode] = useState(initialDiagram);
+  const [diagrams, setDiagrams] = useState<string[]>(initialDiagrams);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSendMessage = async (message: string) => {
@@ -79,9 +81,9 @@ export default function Home() {
     setIsLoading(true);
     
     // Extract Mermaid code if present in user message
-    const mermaidCode = extractMermaidCode(message);
-    if (mermaidCode) {
-      setDiagramCode(mermaidCode);
+    const userDiagrams = extractAllMermaidDiagrams(message);
+    if (userDiagrams.length > 0) {
+      setDiagrams(userDiagrams);
     }
 
     try {
@@ -100,10 +102,10 @@ export default function Home() {
       setMessages([...messages, userMessage, assistantMessage]);
       
       // Extract Mermaid code from Claude's response
-      const responseMermaidCode = extractMermaidCode(response);
-      if (responseMermaidCode) {
+      const responseDiagrams = extractAllMermaidDiagrams(response);
+      if (responseDiagrams.length > 0) {
         // Always use Claude's diagrams if they exist in the response
-        setDiagramCode(responseMermaidCode);
+        setDiagrams(responseDiagrams);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -142,9 +144,9 @@ export default function Home() {
         <ChatInput onSendMessage={handleSendMessage} />
       </div>
       
-      {/* Sidebar with diagram */}
+      {/* Sidebar with diagrams */}
       <div className="w-2/5 h-full">
-        <Sidebar diagramCode={diagramCode} />
+        <Sidebar diagrams={diagrams} />
       </div>
     </div>
   );
