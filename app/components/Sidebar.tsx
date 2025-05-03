@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import MermaidRenderer from './MermaidRenderer';
-import { getExampleDiagram, identifyDiagramType, extractDiagramTitle } from '../utils/diagramUtils';
+import { identifyDiagramType, extractDiagramTitle } from '../utils/diagramUtils';
 
 interface SidebarProps {
   diagrams: string[];
@@ -15,26 +15,11 @@ interface DiagramInfo {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ diagrams }) => {
-  const [exampleType, setExampleType] = useState<DiagramType>('flowchart');
-  const [useCustomDiagram, setUseCustomDiagram] = useState(true);
   const [selectedType, setSelectedType] = useState<string>('all');
-
-  // Get example diagrams when needed
-  const exampleDiagram = getExampleDiagram(exampleType);
-  
-  // Switch between user's diagrams and examples
-  const diagramsToRender = useCustomDiagram ? diagrams : [exampleDiagram];
-
-  // When new custom diagrams come in, switch to them
-  React.useEffect(() => {
-    if (diagrams.length > 0) {
-      setUseCustomDiagram(true);
-    }
-  }, [diagrams]);
 
   // Detect diagram types and extract titles
   const analyzeDiagrams = (): DiagramInfo[] => {
-    return diagramsToRender.map(diagram => {
+    return diagrams.map(diagram => {
       // Identify diagram type
       const type = identifyDiagramType(diagram);
       
@@ -61,33 +46,7 @@ const Sidebar: React.FC<SidebarProps> = ({ diagrams }) => {
       <div className="border-b border-gray-200 dark:border-gray-700 p-4">
         <h3 className="text-lg font-semibold mb-2">Diagram Visualization</h3>
         
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-2">
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              id="useCustom"
-              checked={useCustomDiagram}
-              onChange={() => setUseCustomDiagram(!useCustomDiagram)}
-              className="mr-2"
-            />
-            <label htmlFor="useCustom" className="text-sm">Use Custom Diagram{diagrams.length > 1 ? 's' : ''}</label>
-          </div>
-          
-          {!useCustomDiagram && (
-            <select
-              value={exampleType}
-              onChange={(e) => setExampleType(e.target.value as DiagramType)}
-              className="px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm dark:bg-gray-800"
-            >
-              <option value="flowchart">Flowchart</option>
-              <option value="sequence">Sequence</option>
-              <option value="class">Class</option>
-              <option value="gantt">Gantt</option>
-            </select>
-          )}
-        </div>
-        
-        {diagramTypes.length > 1 && useCustomDiagram && (
+        {diagramTypes.length > 1 && (
           <div className="flex items-center justify-between mt-2">
             <div className="text-sm text-gray-500 dark:text-gray-400 mr-2">
               Diagram type:
