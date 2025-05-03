@@ -16,38 +16,22 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
   // Don't render system messages
   if (isSystem) return null;
   
-  // Format content to highlight code blocks
+  // Format content - removing Mermaid code blocks from display
   const formatContent = (content: string) => {
-    // Split by code blocks
-    const parts = content.split(/(```mermaid[\s\S]*?```|```[\s\S]*?```)/g);
+    // Split by Mermaid code blocks
+    const parts = content.split(/(```mermaid[\s\S]*?```|```(?!mermaid)[\s\S]*?```)/g);
     
     return parts.map((part, index) => {
-      // Check if this part is a mermaid code block
+      // Check if this part is a mermaid code block - hide it
       if (part.startsWith('```mermaid') || 
           (part.startsWith('```') && 
            /^```\s*\n(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|journey|gantt|pie)/i.test(part))) {
-        
-        // Extract just the code without the backticks
-        const codeContent = part.replace(/```mermaid?\s*\n|```/g, '');
-        
+        // Replace with a diagram indicator
         return (
           <div key={index} className="my-2">
-            <div className="text-xs font-medium text-blue-500 dark:text-blue-400 mb-1">Mermaid Diagram Code:</div>
-            <SyntaxHighlighter
-              language="javascript"
-              style={tomorrow}
-              customStyle={{
-                backgroundColor: isUser ? 'rgba(0, 0, 0, 0.2)' : '#1e293b',
-                borderRadius: '4px',
-                fontSize: '0.75rem',
-                padding: '0.5rem',
-                marginTop: '0.25rem',
-                marginBottom: '0.25rem',
-                overflowX: 'auto',
-              }}
-            >
-              {codeContent}
-            </SyntaxHighlighter>
+            <div className="text-xs italic text-center">
+              [Diagram rendered in sidebar]
+            </div>
           </div>
         );
       } else if (part.startsWith('```')) {
