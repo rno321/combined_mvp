@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ChatMessage from './components/ChatMessage';
 import ChatInput from './components/ChatInput';
 import Sidebar from './components/Sidebar';
@@ -17,22 +17,55 @@ type Message = {
 const systemMessage: Message = {
   role: 'system',
   content: `You are a helpful diagram assistant specializing in creating Mermaid diagrams. 
-  Help users create diagrams using Mermaid syntax. When users send Mermaid code, acknowledge it 
-  and provide helpful feedback. If users ask questions about Mermaid diagrams, provide clear explanations 
-  and examples when appropriate. If the user message contains valid Mermaid syntax, it will be rendered 
-  in the sidebar automatically.`
+  Help users create diagrams using Mermaid syntax. When users ask about diagrams or visualization, always respond with
+  a Mermaid diagram in your answer using proper markdown format with triple backticks and the "mermaid" tag.
+  
+  For example:
+  \`\`\`mermaid
+  graph TD
+      A[Start] --> B{Decision}
+      B -->|Yes| C[Action 1]
+      B -->|No| D[Action 2]
+  \`\`\`
+  
+  When users send Mermaid code, acknowledge it and provide helpful feedback or suggestions for improvement.
+  If users ask questions about Mermaid diagrams, provide clear explanations with examples.
+  If the user message contains valid Mermaid syntax, it will be rendered in the sidebar automatically.
+  
+  Your specialty is creating insightful, clear, and useful diagrams based on user requests, especially:
+  - Flowcharts (graph TD/LR)
+  - Sequence diagrams (sequenceDiagram)
+  - Class diagrams (classDiagram)
+  - Entity Relationship diagrams (erDiagram)
+  - User Journey diagrams (journey)
+  - Gantt charts (gantt)
+  - Pie charts (pie)
+  
+  The user's intent is always to create or improve diagrams, so focus on that aspect in your responses.`
 };
 
-// Example messages
-const initialMessages: Message[] = [
-  {
-    role: 'assistant',
-    content: 'Hello! I can help you create diagrams using Mermaid syntax. Try sending a message with a Mermaid diagram code!'
-  }
-];
+// Welcome message without API call
+const welcomeMessage: Message = {
+  role: 'assistant',
+  content: `Hello! I can help you create diagrams using Mermaid syntax. Here's a simple example:
 
-// Example Mermaid diagram from our utility
-const initialDiagram = getExampleDiagram('flowchart');
+\`\`\`mermaid
+graph TD
+    A[Start] --> B{Decision?}
+    B -->|Yes| C[Process 1]
+    B -->|No| D[Process 2]
+    C --> E[End]
+    D --> E
+\`\`\`
+
+Try asking me to create a diagram about any process or concept you're interested in!`
+};
+
+// Initial messages with welcome message
+const initialMessages: Message[] = [welcomeMessage];
+
+// Example Mermaid diagram from welcome message
+const initialDiagram = extractMermaidCode(welcomeMessage.content) || getExampleDiagram('flowchart');
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -45,7 +78,7 @@ export default function Home() {
     setMessages([...messages, userMessage]);
     setIsLoading(true);
     
-    // Extract Mermaid code if present
+    // Extract Mermaid code if present in user message
     const mermaidCode = extractMermaidCode(message);
     if (mermaidCode) {
       setDiagramCode(mermaidCode);
@@ -66,9 +99,10 @@ export default function Home() {
       const assistantMessage: Message = { role: 'assistant', content: response };
       setMessages([...messages, userMessage, assistantMessage]);
       
-      // Check if response contains Mermaid code
+      // Extract Mermaid code from Claude's response
       const responseMermaidCode = extractMermaidCode(response);
-      if (responseMermaidCode && !mermaidCode) {
+      if (responseMermaidCode) {
+        // Always use Claude's diagrams if they exist in the response
         setDiagramCode(responseMermaidCode);
       }
     } catch (error) {

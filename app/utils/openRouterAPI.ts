@@ -33,11 +33,20 @@ export const sendChatRequest = async (messages: Message[]): Promise<string> => {
   }
   
   try {
+    // Set timeout to 15 seconds
     const response = await axios.post<OpenRouterResponse>(
       'https://openrouter.ai/api/v1/chat/completions',
       {
-        model: 'anthropic/claude-3.7-sonnet:thinking',
+        model: 'anthropic/claude-3-sonnet-20240229',
         messages,
+        temperature: 0.7,
+        max_tokens: 4000,
+        top_p: 1,
+        frequency_penalty: 0,
+        presence_penalty: 0,
+        // Claude-specific parameters
+        anthropic_version: "bedrock-2023-05-31",
+        system: "thinking",  // Enable thinking mode for detailed diagram creation
       },
       {
         headers: {
@@ -45,12 +54,19 @@ export const sendChatRequest = async (messages: Message[]): Promise<string> => {
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://chatdiagram.yourwebsite.com', // Replace with your actual website
           'X-Title': 'Chat Diagram Assistant',
-        }
+        },
+        timeout: 15000 // 15 seconds timeout
       }
     );
     
     return response.data.choices[0].message.content;
   } catch (error) {
+    // Check if it's a timeout error
+    if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
+      console.error('API request timed out:', error);
+      return 'Sorry, the request timed out. Please try again.';
+    }
+    
     console.error('Error calling OpenRouter API:', error);
     return 'Sorry, there was an error processing your request.';
   }

@@ -5,16 +5,29 @@
  * @returns The diagram code or null if no valid diagram was found
  */
 export const extractMermaidCode = (message: string): string | null => {
-  // Look for Mermaid code blocks in markdown format
+  // Look for Mermaid code blocks in markdown format (with or without the mermaid tag)
   const mermaidRegex = /```(?:mermaid)?\s*\n([\s\S]*?)```/g;
   const matches = [];
   let match;
   
   while ((match = mermaidRegex.exec(message)) !== null) {
-    matches.push(match[1].trim());
+    const potentialCode = match[1].trim();
+    // Basic validation - check if it starts with common mermaid keywords
+    const mermaidKeywords = [
+      'graph', 'flowchart', 'sequenceDiagram', 'classDiagram', 
+      'stateDiagram', 'erDiagram', 'journey', 'gantt', 'pie'
+    ];
+    
+    if (mermaidKeywords.some(keyword => 
+      potentialCode.startsWith(keyword) || 
+      potentialCode.startsWith(`${keyword} `) ||
+      potentialCode.startsWith(`${keyword}\n`)
+    )) {
+      matches.push(potentialCode);
+    }
   }
   
-  // Return the first match (if any)
+  // Return the first valid match (if any)
   return matches.length > 0 ? matches[0] : null;
 };
 
