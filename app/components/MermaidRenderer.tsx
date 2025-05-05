@@ -56,7 +56,7 @@ const MermaidRenderer: React.FC<MermaidRendererProps> = ({ diagram }) => {
   }, [diagram, isDarkMode]);
 
   return (
-    <div className="w-full h-full overflow-auto">
+    <div className="w-full h-full overflow-auto mermaid-container">
       <div ref={mermaidRef} className="p-4 w-full h-full"></div>
     </div>
   );

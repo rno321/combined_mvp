@@ -89,13 +89,14 @@ const Sidebar: React.FC<SidebarProps> = ({ diagrams, diagramRefs = [] }) => {
             <div 
               key={index} 
               className={index > 0 ? 'mt-8 pt-8 border-t border-gray-200 dark:border-gray-700' : ''}
-              ref={ref || undefined}
             >
               <div className="px-4 mb-2">
                 <div className="text-sm font-medium">{info.title}</div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">{info.type}</div>
               </div>
-              <MermaidRenderer diagram={info.code} />
+              <div ref={ref || undefined} className="diagram-wrapper">
+                <MermaidRenderer diagram={info.code} />
+              </div>
             </div>
           );
         })}

@@ -5,7 +5,7 @@ import ChatMessage from './components/ChatMessage';
 import ChatInput from './components/ChatInput';
 import Sidebar from './components/Sidebar';
 import GenerateButton from './components/GenerateButton';
-import { extractMermaidCode, extractAllMermaidDiagrams, getExampleDiagram } from './utils/diagramUtils';
+import { extractMermaidCode, extractAllMermaidDiagrams } from './utils/diagramUtils';
 import { sendChatRequest, Message as ApiMessage } from './utils/openRouterAPI';
 
 // Define message type
@@ -90,7 +90,7 @@ export default function Home() {
   useEffect(() => {
     // Create a new ref for each diagram
     const refs = diagrams.map(() => React.createRef<HTMLDivElement>());
-    setDiagramRefs(refs);
+    setDiagramRefs(refs as React.RefObject<HTMLDivElement>[]);
   }, [diagrams]);
 
   const handleSendMessage = async (message: string) => {
