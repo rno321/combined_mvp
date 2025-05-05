@@ -40,6 +40,12 @@ export default function RootLayout({
               >
                 Sign In / Integrations
               </Link>
+              <Link 
+                href="/dashboard" 
+                className="px-4 py-2 rounded bg-green-500 hover:bg-green-600 text-white"
+              >
+                Datadog Dashboard
+              </Link>
             </div>
           </nav>
         </header>
