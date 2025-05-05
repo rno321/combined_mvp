@@ -4,6 +4,7 @@ import { identifyDiagramType, extractDiagramTitle } from '../utils/diagramUtils'
 
 interface SidebarProps {
   diagrams: string[];
+  diagramRefs?: React.RefObject<HTMLDivElement>[];
 }
 
 type DiagramType = 'flowchart' | 'sequence' | 'class' | 'gantt';
@@ -14,7 +15,7 @@ interface DiagramInfo {
   title: string;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ diagrams }) => {
+const Sidebar: React.FC<SidebarProps> = ({ diagrams, diagramRefs = [] }) => {
   const [selectedType, setSelectedType] = useState<string>('all');
 
   // Detect diagram types and extract titles
@@ -77,15 +78,27 @@ const Sidebar: React.FC<SidebarProps> = ({ diagrams }) => {
       
       <div className="flex-1 overflow-auto">
         {/* Show filtered diagrams */}
-        {filteredDiagrams.map((info, index) => (
-          <div key={index} className={index > 0 ? 'mt-8 pt-8 border-t border-gray-200 dark:border-gray-700' : ''}>
-            <div className="px-4 mb-2">
-              <div className="text-sm font-medium">{info.title}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">{info.type}</div>
+        {filteredDiagrams.map((info, index) => {
+          // Find the original index in the diagrams array
+          const originalIndex = diagrams.findIndex(d => d === info.code);
+          const ref = originalIndex >= 0 && originalIndex < diagramRefs.length 
+            ? diagramRefs[originalIndex] 
+            : null;
+            
+          return (
+            <div 
+              key={index} 
+              className={index > 0 ? 'mt-8 pt-8 border-t border-gray-200 dark:border-gray-700' : ''}
+              ref={ref || undefined}
+            >
+              <div className="px-4 mb-2">
+                <div className="text-sm font-medium">{info.title}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{info.type}</div>
+              </div>
+              <MermaidRenderer diagram={info.code} />
             </div>
-            <MermaidRenderer diagram={info.code} />
-          </div>
-        ))}
+          );
+        })}
         
         {/* No diagrams message */}
         {filteredDiagrams.length === 0 && (

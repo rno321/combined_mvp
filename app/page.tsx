@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import ChatMessage from './components/ChatMessage';
 import ChatInput from './components/ChatInput';
 import Sidebar from './components/Sidebar';
+import GenerateButton from './components/GenerateButton';
 import { extractMermaidCode, extractAllMermaidDiagrams, getExampleDiagram } from './utils/diagramUtils';
 import { sendChatRequest, Message as ApiMessage } from './utils/openRouterAPI';
 
@@ -82,6 +83,15 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [diagrams, setDiagrams] = useState<string[]>(initialDiagrams);
   const [isLoading, setIsLoading] = useState(false);
+  // Create array of refs for each diagram
+  const [diagramRefs, setDiagramRefs] = useState<React.RefObject<HTMLDivElement>[]>([]);
+  
+  // Update refs when diagrams change
+  useEffect(() => {
+    // Create a new ref for each diagram
+    const refs = diagrams.map(() => React.createRef<HTMLDivElement>());
+    setDiagramRefs(refs);
+  }, [diagrams]);
 
   const handleSendMessage = async (message: string) => {
     // Add user message
@@ -133,8 +143,9 @@ export default function Home() {
     <div className="flex h-screen">
       {/* Chat area */}
       <div className="flex-1 flex flex-col">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
           <h1 className="text-xl font-bold">Chat with Diagram Assistant (Claude Sonnet 3.7)</h1>
+          <GenerateButton messages={messages} diagramRefs={diagramRefs} />
         </div>
         
         <div className="flex-1 overflow-auto p-4">
@@ -155,7 +166,7 @@ export default function Home() {
       
       {/* Sidebar with diagrams */}
       <div className="w-2/5 h-full">
-        <Sidebar diagrams={diagrams} />
+        <Sidebar diagrams={diagrams} diagramRefs={diagramRefs} />
       </div>
     </div>
   );
