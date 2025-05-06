@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Link from 'next/link';
+import NavButtons from './components/NavButtons';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,6 +47,7 @@ export default function RootLayout({
               >
                 Datadog Dashboard
               </Link>
+              <NavButtons />
             </div>
           </nav>
         </header>

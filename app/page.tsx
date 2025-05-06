@@ -146,15 +146,7 @@ export default function Home() {
       <div className="flex-1 flex flex-col">
         <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
           <h1 className="text-xl font-bold">Chat with Diagram Assistant (Claude Sonnet 3.7)</h1>
-          <div className="flex items-center gap-4">
-            <GenerateButton messages={messages} diagramRefs={diagramRefs} />
-            <Link
-              href="/code-server"
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 whitespace-nowrap"
-            >
-              Open VS&nbsp;Code
-            </Link>
-          </div>
+          <GenerateButton messages={messages} diagramRefs={diagramRefs} />
         </div>
         
         <div className="flex-1 overflow-auto p-4">
