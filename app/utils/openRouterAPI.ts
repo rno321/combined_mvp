@@ -37,16 +37,13 @@ export const sendChatRequest = async (messages: Message[]): Promise<string> => {
     const response = await axios.post<OpenRouterResponse>(
       'https://openrouter.ai/api/v1/chat/completions',
       {
-        model: 'anthropic/claude-3-sonnet-20240229',
+        model: 'perplexity/sonar-pro',
         messages,
         temperature: 0,
         max_tokens: 4000,
         top_p: 1,
         frequency_penalty: 0,
-        presence_penalty: 0,
-        // Claude-specific parameters
-        anthropic_version: "bedrock-2023-05-31",
-        system: "thinking",  // Enable thinking mode for detailed diagram creation
+        presence_penalty: 0
       },
       {
         headers: {
@@ -55,7 +52,7 @@ export const sendChatRequest = async (messages: Message[]): Promise<string> => {
           'HTTP-Referer': 'https://chatdiagram.yourwebsite.com', // Replace with your actual website
           'X-Title': 'Chat Diagram Assistant',
         },
-        timeout: 15000 // 15 seconds timeout
+        timeout: 30000 // 15 seconds timeout
       }
     );
     
