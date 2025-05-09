@@ -104,34 +104,36 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({ messages, diagramRefs }
   };
   
   // Function to save data to a file
-  const saveToFile = (data: any) => {
+  const saveToFile = (data: any, images: string[]) => {
     // Convert the data to JSON string
     const jsonString = JSON.stringify(data, null, 2);
-    
     // Create a blob from the JSON string
     const blob = new Blob([jsonString], { type: 'application/json' });
-    
     // Create a URL for the blob
     const url = URL.createObjectURL(blob);
-    
     // Create a temporary link element
     const link = document.createElement('a');
     link.href = url;
-    
     // Set the filename with timestamp
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     link.download = `diagram-export-${timestamp}.json`;
-    
     // Append the link to the body
     document.body.appendChild(link);
-    
     // Trigger the download
     link.click();
-    
     // Clean up
     URL.revokeObjectURL(url);
     document.body.removeChild(link);
-    
+
+    // Download each diagram as PNG
+    images.forEach((img, i) => {
+      const pngLink = document.createElement('a');
+      pngLink.href = img;
+      pngLink.download = `diagram-${timestamp}-${i + 1}.png`;
+      document.body.appendChild(pngLink);
+      pngLink.click();
+      document.body.removeChild(pngLink);
+    });
     return true;
   };
 
@@ -185,7 +187,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({ messages, diagramRefs }
           setStatus('API request failed. Saving to file instead...');
           
           // Fall back to saving to file
-          const saved = saveToFile(payload);
+          const saved = saveToFile(payload, images);
           if (saved) {
             setStatus('Data saved to file successfully!');
           }
@@ -193,7 +195,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({ messages, diagramRefs }
       } else {
         // No API endpoint configured, save to file
         setStatus('No API endpoint configured. Saving to file...');
-        const saved = saveToFile(payload);
+        const saved = saveToFile(payload, images);
         if (saved) {
           setStatus('Data saved to file successfully!');
         }
